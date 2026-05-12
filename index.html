@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Simulador de Sincronización</title>
+
+<style>
+body {
+    font-family: Arial;
+    background: #0f172a;
+    color: white;
+    text-align: center;
+}
+
+/* Pantallas */
+.pantalla { display: none; }
+.activa { display: block; }
+
+.box {
+    width: 800px;
+    margin: 30px auto;
+    padding: 25px;
+    background: #1e293b;
+    border-radius: 12px;
+}
+
+input {
+    padding: 10px;
+    border-radius: 8px;
+    border: none;
+    margin: 10px;
+}
+
+button {
+    padding: 12px 20px;
+    margin: 10px;
+    border-radius: 8px;
+    border: none;
+    cursor: pointer;
+    font-size: 16px;
+}
+
+.start { background: #22c55e; color: black; }
+.mutex { background: #ef4444; color: white; }
+.semaforo { background: #facc15; color: black; }
+.next { background: #3b82f6; color: white; }
+</style>
+</head>
+
+<body>
+
+<h1>🎮 Simulador de Sincronización</h1>
+
+<!-- INTRO -->
+<div id="intro" class="pantalla activa box">
+    <h2>¿Qué es la sincronización?</h2>
+
+    <p>
+    En sistemas concurrentes, varios procesos pueden intentar usar el mismo recurso.
+    Sin control, esto genera errores como condiciones de carrera o inconsistencias.
+    </p>
+
+    <h3>🔒 Mutex</h3>
+    <p>Permite que solo un proceso acceda al recurso (ej: cajero).</p>
+
+    <h3>🚦 Semáforo</h3>
+    <p>Permite varios accesos controlados mediante un contador (ej: impresoras).</p>
+
+    <h3>Ingresa tu nombre</h3>
+    <input type="text" id="nombre" placeholder="Tu nombre">
+
+    <button class="start" onclick="prepararJuego()">Comenzar</button>
+</div>
+
+<!-- MENSAJE -->
+<div id="mensaje" class="pantalla box">
+    <h2 id="saludo"></h2>
+    <button class="start" onclick="iniciarJuego()">¡Jugar!</button>
+</div>
+
+<!-- JUEGO -->
+<div id="juego" class="pantalla box">
+    <h2 id="nivel"></h2>
+    <p id="situacion"></p>
+
+    <button class="mutex" onclick="responder('mutex')">🔒 Mutex</button>
+    <button class="semaforo" onclick="responder('semaforo')">🚦 Semáforo</button>
+
+    <h3 id="resultado"></h3>
+    <p id="explicacion"></p>
+
+    <button id="siguiente" class="next" onclick="siguiente()" style="display:none;">Siguiente</button>
+
+    <h3>Puntaje: <span id="puntaje">0</span></h3>
+</div>
+
+<!-- FINAL -->
+<div id="final" class="pantalla box">
+    <h2>🎉 Juego terminado</h2>
+    <h3 id="resultadoFinal"></h3>
+    <button class="start" onclick="location.reload()">Reiniciar</button>
+</div>
+
+<script>
+let nombre = "";
+let nivel = 0;
+let puntos = 0;
+
+const niveles = [
+{
+texto: "En un banco, varias personas intentan usar un cajero automático, pero solo una puede hacerlo a la vez.",
+correcta: "mutex",
+explicacion: "Mutex porque el recurso es exclusivo."
+},
+{
+texto: "En una oficina hay 3 impresoras disponibles para varios empleados.",
+correcta: "semaforo",
+explicacion: "Semáforo porque hay múltiples recursos disponibles."
+},
+{
+texto: "Un sistema actualiza una cuenta bancaria y no puede permitir modificaciones simultáneas.",
+correcta: "mutex",
+explicacion: "Mutex evita condiciones de carrera."
+},
+{
+texto: "Un servidor permite máximo 5 conexiones al mismo tiempo.",
+correcta: "semaforo",
+explicacion: "Semáforo controla accesos concurrentes."
+},
+{
+texto: "Un estacionamiento tiene espacios limitados y solo entran autos si hay cupo.",
+correcta: "semaforo",
+explicacion: "Semáforo usa contador de recursos disponibles."
+},
+{
+texto: "Un sistema crítico no permite acceso simultáneo a un recurso compartido.",
+correcta: "mutex",
+explicacion: "Mutex garantiza exclusión mutua."
+}
+];
+
+function prepararJuego(){
+    nombre = document.getElementById("nombre").value;
+
+    if(nombre === ""){
+        alert("Ingresa tu nombre");
+        return;
+    }
+
+    document.getElementById("intro").classList.remove("activa");
+    document.getElementById("mensaje").classList.add("activa");
+
+    document.getElementById("saludo").innerText = 
+    "🔥 ¿Estás listo, " + nombre + ", para demostrar tu conocimiento en sincronización?";
+}
+
+function iniciarJuego(){
+    document.getElementById("mensaje").classList.remove("activa");
+    document.getElementById("juego").classList.add("activa");
+    cargarNivel();
+}
+
+function cargarNivel(){
+    if(nivel >= niveles.length){
+        terminar();
+        return;
+    }
+
+    document.getElementById("nivel").innerText = "Nivel " + (nivel + 1);
+    document.getElementById("situacion").innerText = niveles[nivel].texto;
+    document.getElementById("resultado").innerText = "";
+    document.getElementById("explicacion").innerText = "";
+    document.getElementById("siguiente").style.display = "none";
+}
+
+function responder(op){
+    let actual = niveles[nivel];
+
+    if(op === actual.correcta){
+        document.getElementById("resultado").innerText = "✅ Correcto";
+        puntos += 10;
+    } else {
+        document.getElementById("resultado").innerText = "❌ Incorrecto";
+        puntos -= 5;
+    }
+
+    document.getElementById("puntaje").innerText = puntos;
+    document.getElementById("explicacion").innerText = actual.explicacion;
+    document.getElementById("siguiente").style.display = "inline-block";
+}
+
+function siguiente(){
+    nivel++;
+    cargarNivel();
+}
+
+function terminar(){
+    document.getElementById("juego").classList.remove("activa");
+    document.getElementById("final").classList.add("activa");
+
+    document.getElementById("resultadoFinal").innerText =
+    nombre + ", tu puntaje final es: " + puntos;
+}
+</script>
+
+</body>
+</html>
